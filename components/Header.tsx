@@ -38,14 +38,12 @@ const Header = () => {
               Job
             </a>
           </li>
-          <li>
-            <a
-              href="#contact"
-              className="text-white hover:text-amber-400 transition-colors duration-200 font-medium"
-            >
-              Contact
-            </a>
-          </li>
+          <Link
+            href="/contact"
+            className="text-white hover:text-amber-400 transition-colors duration-200 font-medium"
+          >
+            Contact
+          </Link>
           <li>
             <a
               href="#blog"

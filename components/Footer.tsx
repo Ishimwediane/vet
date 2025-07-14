@@ -23,21 +23,21 @@ const Footer = () => {
               <a
                 href="#"
                 aria-label="Facebook"
-                className="text-blue-700 hover:text-amber-500 transition-colors duration-300"
+                className="text-amber-500 hover:text-amber-500 transition-colors duration-300"
               >
                 <FaFacebookF size={30} />
               </a>
               <a
                 href="#"
                 aria-label="whatstapp"
-                className="text-green-500 hover:text-amber-500 transition-colors duration-300"
+                className="text-amber-500 hover:text-amber-500 transition-colors duration-300"
               >
                 <FaWhatsapp size={30} />
               </a>
               <a
                 href="#"
                 aria-label="youtube"
-                className="text-red-500 hover:text-amber-500 transition-colors duration-300"
+                className="text-amber-500 hover:text-amber-500 transition-colors duration-300"
               >
                 <FaYoutube size={30} />
               </a>
@@ -64,7 +64,7 @@ const Footer = () => {
                   Blog
                 </a>
               </li>
-              
+
               <Link
                 href="/product"
                 className="text-white hover:text-amber-400 transition-colors duration-200 font-medium"

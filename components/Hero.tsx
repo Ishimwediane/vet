@@ -43,21 +43,21 @@ const Hero = () => {
           >
             <motion.a
               href="#"
-              className="text-3xl text-green-400"
+              className="text-3xl text-amber-500"
               whileHover={{ scale: 1.2 }}
             >
               <FaWhatsapp />
             </motion.a>
             <motion.a
               href="#"
-              className="text-3xl text-blue-500"
+              className="text-3xl text-amber-500"
               whileHover={{ scale: 1.2 }}
             >
               <FaFacebook />
             </motion.a>
             <motion.a
               href="#"
-              className="text-3xl text-red-500"
+              className="text-3xl text-amber-500"
               whileHover={{ scale: 1.2 }}
             >
               <FaYoutube />
