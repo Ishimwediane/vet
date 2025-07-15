@@ -54,19 +54,12 @@ const Header = () => {
           </li>
 
           <li>
-            <button
-              className="bg-amber-500 text-white border border-transparent px-6 py-2
-             rounded-xl text-lg font-bold hover:bg-black hover:border-white cursor-pointer 
-             transition-colors duration-300"
-            >
+            <button className="px-8 py-3 bg-amber-500 text-white font-bold rounded-full hover:bg-black transition-colors">
               Login
             </button>
           </li>
           <li>
-            <button
-              className="bg-amber-500 text-white border border-transparent px-6 py-2 
-            rounded-xl text-lg font-bold hover:bg-black cursor-pointer transition-colors duration-300"
-            >
+            <button className="px-8 py-3 bg-amber-500 text-white font-bold rounded-full hover:bg-black transition-colors">
               SignUp
             </button>
           </li>

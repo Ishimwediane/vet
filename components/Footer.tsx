@@ -125,7 +125,7 @@ const Footer = () => {
               </li>
               <li className="flex items-center">
                 <FaEnvelope className="text-white mr-3" />
-                <span>niyonagizerachel@gmail.com</span>
+                <span>niyonagizerachel10@gmail.com</span>
               </li>
               <li className="flex items-start">
                 <FaMapMarkerAlt className="text-white mr-3 mt-1" />

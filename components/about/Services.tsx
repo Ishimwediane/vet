@@ -1,5 +1,3 @@
-// frontend/app/components/about/Services.tsx
-
 "use client";
 
 import React from "react";

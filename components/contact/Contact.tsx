@@ -177,7 +177,7 @@ const ContactPage = () => {
               <div className="mt-8 text-right  animate-fade-in-5">
                 <button
                   type="submit"
-                  className="inline-flex justify-center py-3 px-8 border border-transparent shadow-sm text-base font-medium rounded-md text-white bg-amber-500 hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+                  className="px-8 py-3 bg-amber-500 text-white font-bold rounded-full hover:bg-black transition-colors"
                 >
                   Send Message
                 </button>
