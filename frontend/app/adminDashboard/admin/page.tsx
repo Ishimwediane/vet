@@ -4,6 +4,33 @@ import Sidebar from "../../components/Sidebar";
 import { useAuth } from "../../context/AuthContext";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Edit, Trash2, Plus } from "lucide-react";
+
+// Type definitions
+interface Testimony {
+  id: number;
+  name: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface FAQ {
+  id: number;
+  question: string;
+  answer: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface TeamMember {
+  id: number;
+  name: string;
+  title: string;
+  image: string;
+  createdAt: string;
+  updatedAt: string;
+}
 
 export default function AdminDashboard() {
   const { user, isLoading } = useAuth();
@@ -11,6 +38,27 @@ export default function AdminDashboard() {
   const [stats, setStats] = useState({ users: 0, products: 0, productClicks: 0 });
   const [loadingStats, setLoadingStats] = useState(true);
   const [statsError, setStatsError] = useState("");
+
+  // Testimonies state
+  const [testimonies, setTestimonies] = useState<Testimony[]>([]);
+  const [loadingTestimonies, setLoadingTestimonies] = useState(true);
+  const [testimonyModal, setTestimonyModal] = useState(false);
+  const [testimonyForm, setTestimonyForm] = useState({ id: null as number | null, name: "", content: "" });
+  const [testimonyEditMode, setTestimonyEditMode] = useState(false);
+
+  // FAQ state
+  const [faqs, setFaqs] = useState<FAQ[]>([]);
+  const [loadingFaqs, setLoadingFaqs] = useState(true);
+  const [faqModal, setFaqModal] = useState(false);
+  const [faqForm, setFaqForm] = useState({ id: null as number | null, question: "", answer: "" });
+  const [faqEditMode, setFaqEditMode] = useState(false);
+
+  // Team state
+  const [team, setTeam] = useState<TeamMember[]>([]);
+  const [loadingTeam, setLoadingTeam] = useState(true);
+  const [teamModal, setTeamModal] = useState(false);
+  const [teamForm, setTeamForm] = useState({ id: null as number | null, name: "", title: "", image: "" });
+  const [teamEditMode, setTeamEditMode] = useState(false);
 
   useEffect(() => {
     if (!isLoading) {
@@ -51,6 +99,163 @@ export default function AdminDashboard() {
     }
   }, [user]);
 
+  // Fetch Testimonies
+  useEffect(() => {
+    if (user && user.role === "admin") {
+      setLoadingTestimonies(true);
+      fetch("https://veteritech.onrender.com/testimonies/testimonies")
+        .then((res) => res.json())
+        .then((data) => setTestimonies(data.testimonies || []))
+        .finally(() => setLoadingTestimonies(false));
+    }
+  }, [user]);
+
+  // Fetch FAQs
+  useEffect(() => {
+    if (user && user.role === "admin") {
+      setLoadingFaqs(true);
+      fetch("https://veteritech.onrender.com/faqs/faqs")
+        .then((res) => res.json())
+        .then((data) => setFaqs(data.faqs || []))
+        .finally(() => setLoadingFaqs(false));
+    }
+  }, [user]);
+
+  // Fetch Team
+  useEffect(() => {
+    if (user && user.role === "admin") {
+      setLoadingTeam(true);
+      fetch("https://veteritech.onrender.com/team/team")
+        .then((res) => res.json())
+        .then((data) => setTeam(data.members || []))
+        .finally(() => setLoadingTeam(false));
+    }
+  }, [user]);
+
+  // CRUD handlers for Testimonies
+  const handleTestimonySubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const method = testimonyEditMode ? "PUT" : "POST";
+    const url = testimonyEditMode
+      ? `https://veteritech.onrender.com/testimonies/testimonies/${testimonyForm.id}`
+      : "https://veteritech.onrender.com/testimonies/testimonies";
+    const token = localStorage.getItem("authToken");
+    await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ name: testimonyForm.name, content: testimonyForm.content }),
+    });
+    setTestimonyModal(false);
+    setTestimonyForm({ id: null, name: "", content: "" });
+    setTestimonyEditMode(false);
+    // Refresh
+    setLoadingTestimonies(true);
+    fetch("https://veteritech.onrender.com/testimonies/testimonies")
+      .then((res) => res.json())
+      .then((data) => setTestimonies(data.testimonies || []))
+      .finally(() => setLoadingTestimonies(false));
+  };
+  const handleTestimonyEdit = (t: Testimony) => {
+    setTestimonyForm(t);
+    setTestimonyEditMode(true);
+    setTestimonyModal(true);
+  };
+  const handleTestimonyDelete = async (id: number) => {
+    const token = localStorage.getItem("authToken");
+    await fetch(`https://veteritech.onrender.com/testimonies/testimonies/${id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    setTestimonies(testimonies.filter((t) => t.id !== id));
+  };
+
+  // CRUD handlers for FAQs
+  const handleFaqSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const method = faqEditMode ? "PUT" : "POST";
+    const url = faqEditMode
+      ? `https://veteritech.onrender.com/faqs/faqs/${faqForm.id}`
+      : "https://veteritech.onrender.com/faqs/faqs";
+    const token = localStorage.getItem("authToken");
+    await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ question: faqForm.question, answer: faqForm.answer }),
+    });
+    setFaqModal(false);
+    setFaqForm({ id: null, question: "", answer: "" });
+    setFaqEditMode(false);
+    setLoadingFaqs(true);
+    fetch("https://veteritech.onrender.com/faqs/faqs")
+      .then((res) => res.json())
+      .then((data) => setFaqs(data.faqs || []))
+      .finally(() => setLoadingFaqs(false));
+  };
+  const handleFaqEdit = (f: FAQ) => {
+    setFaqForm(f);
+    setFaqEditMode(true);
+    setFaqModal(true);
+  };
+  const handleFaqDelete = async (id: number) => {
+    const token = localStorage.getItem("authToken");
+    await fetch(`https://veteritech.onrender.com/faqs/faqs/${id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    setFaqs(faqs.filter((f) => f.id !== id));
+  };
+
+  // CRUD handlers for Team
+  const handleTeamSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const method = teamEditMode ? "PUT" : "POST";
+    const url = teamEditMode
+      ? `https://veteritech.onrender.com/team/team/${teamForm.id}`
+      : "https://veteritech.onrender.com/team/team";
+    const token = localStorage.getItem("authToken");
+    await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ name: teamForm.name, title: teamForm.title, image: teamForm.image }),
+    });
+    setTeamModal(false);
+    setTeamForm({ id: null, name: "", title: "", image: "" });
+    setTeamEditMode(false);
+    setLoadingTeam(true);
+    fetch("https://veteritech.onrender.com/team/team")
+      .then((res) => res.json())
+      .then((data) => setTeam(data.members || []))
+      .finally(() => setLoadingTeam(false));
+  };
+  const handleTeamEdit = (m: TeamMember) => {
+    setTeamForm(m);
+    setTeamEditMode(true);
+    setTeamModal(true);
+  };
+  const handleTeamDelete = async (id: number) => {
+    const token = localStorage.getItem("authToken");
+    await fetch(`https://veteritech.onrender.com/team/team/${id}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    setTeam(team.filter((m) => m.id !== id));
+  };
+
   if (isLoading || !user || user.role !== "admin") {
     return (
       <div className="flex items-center justify-center h-screen">
@@ -81,7 +286,7 @@ export default function AdminDashboard() {
           {statsError && (
             <div className="mb-4 text-red-600 font-semibold">{statsError}</div>
           )}
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 mb-8">
             <div className="bg-white p-6 rounded-2xl shadow-md hover:shadow-xl transition">
               <h3 className="text-lg font-semibold text-gray-700">Total Users</h3>
               <p className="text-2xl font-bold text-green-700 mt-2">
@@ -101,6 +306,276 @@ export default function AdminDashboard() {
               </p>
             </div>
           </div>
+
+          {/* Testimonies and FAQs Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            {/* Testimonies Card */}
+            <div className="bg-white rounded-2xl shadow-md p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-green-800">Testimonies</h3>
+                <button 
+                  onClick={() => { 
+                    setTestimonyForm({ id: null, name: "", content: "" }); 
+                    setTestimonyEditMode(false); 
+                    setTestimonyModal(true); 
+                  }} 
+                  className="bg-green-700 text-white p-2 rounded-full hover:bg-green-600 transition"
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
+              {loadingTestimonies ? (
+                <div className="text-gray-500">Loading...</div>
+              ) : (
+                <div className="space-y-3 max-h-64 overflow-y-auto">
+                  {testimonies.map((t) => (
+                    <div key={t.id} className="border border-gray-200 p-3 rounded-lg">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="font-semibold text-gray-800">{t.name}</div>
+                          <div className="text-gray-600 text-sm mt-1">{t.content}</div>
+                        </div>
+                        <div className="flex gap-2 ml-3">
+                          <button 
+                            onClick={() => handleTestimonyEdit(t)} 
+                            className="text-green-600 hover:text-green-700 p-1"
+                          >
+                            <Edit size={16} />
+                          </button>
+                          <button 
+                            onClick={() => handleTestimonyDelete(t.id)} 
+                            className="text-green-600 hover:text-green-700 p-1"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* FAQs Card */}
+            <div className="bg-white rounded-2xl shadow-md p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-green-800">Frequently Asked Questions</h3>
+                <button 
+                  onClick={() => { 
+                    setFaqForm({ id: null, question: "", answer: "" }); 
+                    setFaqEditMode(false); 
+                    setFaqModal(true); 
+                  }} 
+                  className="bg-green-700 text-white p-2 rounded-full hover:bg-green-600 transition"
+                >
+                  <Plus size={16} />
+                </button>
+              </div>
+              {loadingFaqs ? (
+                <div className="text-gray-500">Loading...</div>
+              ) : (
+                <div className="space-y-3 max-h-64 overflow-y-auto">
+                  {faqs.map((f) => (
+                    <div key={f.id} className="border border-gray-200 p-3 rounded-lg">
+                      <div className="flex justify-between items-start">
+                        <div className="flex-1">
+                          <div className="font-semibold text-gray-800">Q: {f.question}</div>
+                          <div className="text-gray-600 text-sm mt-1">A: {f.answer}</div>
+                        </div>
+                        <div className="flex gap-2 ml-3">
+                          <button 
+                            onClick={() => handleFaqEdit(f)} 
+                            className="text-green-600 hover:text-green-700 p-1"
+                          >
+                            <Edit size={16} />
+                          </button>
+                          <button 
+                            onClick={() => handleFaqDelete(f.id)} 
+                            className="text-green-600 hover:text-green-700 p-1"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Team Card - Full Width */}
+          <div className="bg-white rounded-2xl shadow-md p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-bold text-green-800">Team Members</h3>
+              <button 
+                onClick={() => { 
+                  setTeamForm({ id: null, name: "", title: "", image: "" }); 
+                  setTeamEditMode(false); 
+                  setTeamModal(true); 
+                }} 
+                className="bg-green-700 text-white p-2 rounded-full hover:bg-green-600 transition"
+              >
+                <Plus size={16} />
+              </button>
+            </div>
+            {loadingTeam ? (
+              <div className="text-gray-500">Loading...</div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {team.map((m) => (
+                  <div key={m.id} className="border border-gray-200 p-4 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <img src={m.image} alt={m.name} className="w-12 h-12 rounded-full object-cover border-2 border-green-200" />
+                        <div>
+                          <div className="font-semibold text-gray-800">{m.name}</div>
+                          <div className="text-gray-600 text-sm">{m.title}</div>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <button 
+                          onClick={() => handleTeamEdit(m)} 
+                          className="text-green-600 hover:text-green-700 p-1"
+                        >
+                          <Edit size={16} />
+                        </button>
+                        <button 
+                          onClick={() => handleTeamDelete(m.id)} 
+                          className="text-green-600 hover:text-green-700 p-1"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Testimony Modal */}
+          {testimonyModal && (
+            <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
+              <form onSubmit={handleTestimonySubmit} className="bg-white p-6 rounded-lg shadow-lg w-96">
+                <h4 className="font-bold mb-4 text-lg">{testimonyEditMode ? "Edit" : "Add"} Testimony</h4>
+                <input 
+                  required 
+                  placeholder="Name" 
+                  className="w-full mb-3 p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500" 
+                  value={testimonyForm.name} 
+                  onChange={e => setTestimonyForm({ ...testimonyForm, name: e.target.value })} 
+                />
+                <textarea 
+                  required 
+                  placeholder="Content" 
+                  className="w-full mb-4 p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500" 
+                  rows={3}
+                  value={testimonyForm.content} 
+                  onChange={e => setTestimonyForm({ ...testimonyForm, content: e.target.value })} 
+                />
+                <div className="flex justify-end gap-2">
+                  <button 
+                    type="button" 
+                    onClick={() => { setTestimonyModal(false); setTestimonyEditMode(false); }} 
+                    className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    type="submit" 
+                    className="bg-green-700 text-white px-4 py-2 rounded hover:bg-green-600"
+                  >
+                    Save
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* FAQ Modal */}
+          {faqModal && (
+            <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
+              <form onSubmit={handleFaqSubmit} className="bg-white p-6 rounded-lg shadow-lg w-96">
+                <h4 className="font-bold mb-4 text-lg">{faqEditMode ? "Edit" : "Add"} FAQ</h4>
+                <input 
+                  required 
+                  placeholder="Question" 
+                  className="w-full mb-3 p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500" 
+                  value={faqForm.question} 
+                  onChange={e => setFaqForm({ ...faqForm, question: e.target.value })} 
+                />
+                <textarea 
+                  required 
+                  placeholder="Answer" 
+                  className="w-full mb-4 p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500" 
+                  rows={3}
+                  value={faqForm.answer} 
+                  onChange={e => setFaqForm({ ...faqForm, answer: e.target.value })} 
+                />
+                <div className="flex justify-end gap-2">
+                  <button 
+                    type="button" 
+                    onClick={() => { setFaqModal(false); setFaqEditMode(false); }} 
+                    className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    type="submit" 
+                    className="bg-green-700 text-white px-4 py-2 rounded hover:bg-green-600"
+                  >
+                    Save
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+
+          {/* Team Modal */}
+          {teamModal && (
+            <div className="fixed inset-0 bg-black bg-opacity-30 flex items-center justify-center z-50">
+              <form onSubmit={handleTeamSubmit} className="bg-white p-6 rounded-lg shadow-lg w-96">
+                <h4 className="font-bold mb-4 text-lg">{teamEditMode ? "Edit" : "Add"} Team Member</h4>
+                <input 
+                  required 
+                  placeholder="Name" 
+                  className="w-full mb-3 p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500" 
+                  value={teamForm.name} 
+                  onChange={e => setTeamForm({ ...teamForm, name: e.target.value })} 
+                />
+                <input 
+                  required 
+                  placeholder="Title" 
+                  className="w-full mb-3 p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500" 
+                  value={teamForm.title} 
+                  onChange={e => setTeamForm({ ...teamForm, title: e.target.value })} 
+                />
+                <input 
+                  required 
+                  placeholder="Image URL" 
+                  className="w-full mb-4 p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-green-500" 
+                  value={teamForm.image} 
+                  onChange={e => setTeamForm({ ...teamForm, image: e.target.value })} 
+                />
+                <div className="flex justify-end gap-2">
+                  <button 
+                    type="button" 
+                    onClick={() => { setTeamModal(false); setTeamEditMode(false); }} 
+                    className="px-4 py-2 text-gray-600 hover:text-gray-800"
+                  >
+                    Cancel
+                  </button>
+                  <button 
+                    type="submit" 
+                    className="bg-green-700 text-white px-4 py-2 rounded hover:bg-green-600"
+                  >
+                    Save
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
         </div>
       </div>
     </div>
