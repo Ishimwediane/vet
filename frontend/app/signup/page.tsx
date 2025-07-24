@@ -64,7 +64,7 @@ const SignUpPage = () => {
   };
 
   const handleGoogleSignIn = () => {
-    alert('Google sign-in coming soon!');
+    window.location.href = 'https://veteritech.onrender.com/auth/google';
   };
 
   const roles = [
