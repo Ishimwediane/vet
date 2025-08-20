@@ -1,6 +1,6 @@
 import express from 'express';
 import dotenv from 'dotenv';
-import cors from 'cors';
+
 import sequelize from './config/database';
 
 import usersRoutes from './routes/userRoutes';
@@ -62,7 +62,9 @@ const allowedOrigins = [
   'https://veteritech-dtjh.vercel.app',
   'https://veteritech-g88b.vercel.app',
   'https://veteritech-8drl.vercel.app',
-  'https://veteritech-ixym.vercel.app'
+  'https://veteritech-ixym.vercel.app',
+  'https://veteritech-epw5.vercel.app',
+  'https://veteritechfrontend.andasy.dev'
 ];
 
 // ✅ Dynamically validate allowed origins
